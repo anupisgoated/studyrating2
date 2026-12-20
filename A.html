@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study Rating</title>
+<meta name="claude:search" content="A study tracker that works like a chess rating. Log study sessions and climb ranks from Pawn to King. Track chapters with Completed and Mastered ticks across six school subjects, log mistakes and mock tests, add exams with a countdown, review a 7-day history chart, compare with rivals, and back up your data. Also a plan calculator for exam prep, spaced revision reminders, a daily top-3 focus list and achievement badges. Skip tokens earned from 7-day streaks, a monthly report card and a subject filter on history. Dark and light themes, phone friendly.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2f7d4f"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f5f4ef;--card:#fff;--tx:#1d1d1b;--mut:#6b6a64;--ac:#2f7d4f;--line:#e2e0d8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151614;--card:#202220;--tx:#ecebe6;--mut:#9a998f;--ac:#5fc38a;--line:#33362f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151614;--card:#202220;--tx:#ecebe6;--mut:#9a998f;--ac:#5fc38a;--line:#33362f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:20px;margin:4px 0 12px}
+h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.big{font-size:44px;font-weight:700;line-height:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut);font-size:14px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--ac)}
+input,select,button,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+input{flex:1 1 90px}
+input[type=checkbox]{flex:none;width:18px;height:18px;padding:0;vertical-align:middle}
+select{flex:1 1 120px}
+textarea{width:100%;height:100px;margin-top:8px;font-size:14px}
+button{background:var(--ac);color:#fff;border:0;font-weight:600;cursor:pointer}
+button.x{background:none;color:var(--mut);padding:2px 8px}
+button.g{background:var(--line);color:var(--tx)}
+nav{display:flex;gap:4px;margin-bottom:12px}
+nav button{flex:1;background:var(--card);color:var(--mut);border:1px solid var(--line);padding:9px 0;font-size:13px}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+.ck{font-size:13px;color:var(--mut);white-space:nowrap}
+.cols{display:flex;gap:6px;height:150px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.bw{flex:1;width:100%;display:flex;align-items:flex-end}
+.bv{width:100%;background:var(--ac);opacity:.5;border-radius:6px 6px 0 0;min-height:3px}
+.col.t .bv{opacity:1}
+.col b,.col span{font-size:12px}
+.col span{color:var(--mut)}
+details{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.up{color:var(--ac)}.dn{color:#c0483a}
+</style>
+</head>
+<body>
+<main>
+<h1>♟️ Study Rating</h1>
+<nav><button data-t="home" class="on">Home</button><button data-t="syl">Syllabus</button><button data-t="tst">Tests</button><button data-t="hist">History</button><button data-t="more">More</button></nav>
+
+<section id="home">
+<div class="card"><h2>Your rating</h2>
+<div class="row" style="justify-content:space-between"><div class="big" id="rt">800</div><div style="font-size:34px" id="rk">♟️</div></div>
+<div class="mut" id="rn">Pawn</div><div class="bar"><i id="rb"></i></div><div class="mut" id="nx"></div></div>
+<div class="card"><h2>Next exam</h2><div id="ne"></div></div>
+<div class="card" id="nbc" hidden><div id="nb"></div><div class="mut">Tap to dismiss</div></div>
+<div class="card" id="tkc" hidden><div id="tk"></div></div>
+<div class="card" id="bkc" hidden><div class="mut">It has been a week or more since your last backup. Export one so a phone reset cannot erase your history.</div><button id="bkg" style="margin-top:8px">Open Backup</button></div>
+<div class="card"><h2>Today’s focus</h2><div id="tf"></div></div>
+<div class="card"><h2>Due for revision</h2><div id="dv"></div></div>
+<div class="card"><h2>Today</h2><div id="td" class="mut"></div><div class="bar"><i id="gb"></i></div><div class="mut" id="st"></div></div>
+<div class="card"><h2>Log a session</h2>
+<div class="row"><input id="sub" list="subs" placeholder="Subject"><datalist id="subs"><option value="Sanskrit"><option value="SST"><option value="Science"><option value="Maths"><option value="Hindi"><option value="English"></datalist>
+<input id="min" type="number" inputmode="numeric" placeholder="Minutes">
+<select id="foc"><option value="1">Focus 1</option><option value="2">Focus 2</option><option value="3">Focus 3</option><option value="4" selected>Focus 4</option><option value="5">Focus 5</option></select>
+<button id="add">Add</button></div>
+<div class="mut" style="margin-top:6px">Points = minutes × focus multiplier. Rate focus honestly: 5 means no phone.</div><div id="sl"></div></div>
+<div class="card"><h2>Projection</h2><div id="pj"></div></div>
+</section>
+
+<section id="syl" hidden>
+<div class="card"><h2>Progress</h2><div id="sp"></div></div>
+<div class="card"><h2>Chapters</h2><select id="gs" style="width:100%;margin-bottom:6px"></select><div id="cl"></div></div>
+<div class="card"><h2>Add chapters to this section</h2><textarea id="cb" placeholder="One chapter per line. Paste many at once."></textarea><button id="cadd" style="margin-top:8px">Add chapters</button></div>
+</section>
+
+<section id="tst" hidden>
+<div class="card"><h2>Plan calculator</h2><div class="row" style="justify-content:space-between"><span class="mut">Minutes per day</span><b id="cv">90</b></div><input id="cs" type="range" min="0" max="300" step="15" value="90" style="width:100%"><div class="row" style="margin-top:8px"><input id="cp" type="number" inputmode="numeric" placeholder="Min to complete a chapter"><input id="cm" type="number" inputmode="numeric" placeholder="Min to master a chapter"></div><div id="cr"></div></div>
+<div class="card"><h2>Upcoming exams</h2><div id="xl"></div></div>
+<div class="card"><h2>New exam</h2><div class="row"><input id="xn" placeholder="Exam name"><input id="xd" type="date"></div>
+<div class="mut" style="margin-top:8px">Pick the chapters it covers:</div><div id="xp"></div><button id="xs" style="margin-top:8px">Save exam</button></div>
+<div class="card"><h2>Mock tests</h2><div class="row"><input id="tn" placeholder="Test name"><select id="ts"><option>All</option><option>Sanskrit</option><option>SST</option><option>Science</option><option>Maths</option><option>Hindi</option><option>English</option></select><input id="tp" type="number" inputmode="decimal" placeholder="Score %"><button id="ta">Add</button></div><div id="tl"></div></div>
+<div class="card"><h2>Mistake log</h2><div class="row"><select id="mc"></select><select id="mt"></select><select id="mk"></select></div>
+<div class="row" style="margin-top:8px"><input id="mn" placeholder="What went wrong?"><button id="ma">Add</button></div>
+<div class="mut" id="ms" style="margin-top:8px"></div><div id="ml"></div></div>
+</section>
+
+<section id="hist" hidden>
+<select id="hf" style="width:100%;margin-bottom:8px"><option value="">All subjects</option><option>Sanskrit</option><option>SST</option><option>Science</option><option>Maths</option><option>Hindi</option><option>English</option></select>
+<div class="card"><h2>Last 7 days (minutes)</h2><div class="cols" id="ch"></div><div class="mut" id="hs" style="margin-top:8px"></div></div>
+<div class="card"><h2>Day by day</h2><div id="dl"></div></div>
+</section>
+
+<section id="more" hidden>
+<div class="card"><h2 id="bh">Badges</h2><div id="bg"></div></div>
+<div class="card"><h2>Ahead of you</h2><div id="ab"></div></div>
+<div class="card"><h2>Leaderboard</h2><div id="bd"></div>
+<div class="row" style="margin-top:8px"><input id="rnm" placeholder="Rival name"><input id="rvl" type="number" inputmode="numeric" placeholder="Rating"><button id="ra">Add</button></div></div>
+<div class="card"><h2>Backup and restore</h2><div class="row"><button id="be">Export</button><button id="bi" class="g">Import from box</button></div>
+<textarea id="bk" placeholder="Export puts your backup text here. To restore, paste it here and tap Import."></textarea><div class="mut" id="bs" style="margin-top:6px"></div></div>
+<div class="card"><h2>Settings</h2><div class="row"><span class="mut">Daily goal (min)</span><input id="gl" type="number" inputmode="numeric" style="flex:none;width:90px"><button id="th" class="g">Theme: auto</button></div><div class="row" style="margin-top:8px"><button id="rm0" class="g">This month’s report</button><button id="rm1" class="g">Last month’s report</button></div></div>
+<div class="card"><div class="row"><button id="mu" class="g">Sound: on</button><button id="rs" class="g">Reset all data</button></div></div>
+</section>
+</main>
+<div id="rpt" hidden style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:420px;width:100%;max-height:85vh;overflow:auto;margin:0"><div id="rb2"></div><button id="rx" style="margin-top:10px;width:100%">Close</button></div></div>
+<script>
+var RANKS=[[800,"Pawn","♟️"],[1000,"Knight","♞"],[1300,"Bishop","♝"],[1600,"Rook","♜"],[1900,"Queen","♛"],[2200,"King","♚"]];
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var GR=["Sanskrit","SST · Geography","SST · Civics","SST · History","Science · Physics","Science · Chemistry","Science · Biology","Maths","Hindi · Practice","Hindi · Literature","English · Practice","English · Literature"];
+var SUB=["Sanskrit","SST","Science","Maths","Hindi","English"],MT=["Concept gap","Silly mistake","Forgot formula","Misread question","Ran out of time"];
+var GOAL=180,armed=false,MUTE=false,AC=null,S={};
+function fix(o){S={ses:o.ses||[],tests:o.tests||[],riv:o.riv||[],ch:o.ch||[],ex:o.ex||[],mk:o.mk||[],cal:o.cal||{mpd:90,pc:60,pm:30},bd:o.bd||{},used:o.used||[],tk:o.tk||0,tm:o.tm||0,rp:o.rp||"",ig:o.ig||"",goal:o.goal||180,lb:o.lb||""}}
+fix({});
+try{var r0=localStorage.getItem("sr1");if(r0)fix(JSON.parse(r0));MUTE=localStorage.getItem("srm")==="1"}catch(e){}
+function save(){try{localStorage.setItem("sr1",JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ds(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function snd(t){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var f={add:[520,660],tick:[600],mast:[660,880,1100],del:[300]}[t]||[500];f.forEach(function(q,i){var o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+i*.09;o.type="triangle";o.frequency.value=q;g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(.15,a+.01);g.gain.exponentialRampToValueAtTime(.001,a+.12);o.connect(g);g.connect(AC.destination);o.start(a);o.stop(a+.14)})}catch(e){}}
+function gsub(g){return GR[g].split(" · ")[0]}
+function chById(id){return S.ch.filter(function(c){return c.id===id})[0]}
+function clab(c){return GR[c.g]+": "+c.n}
+function pts(x){return Math.round(x.m*(0.5+x.f*0.25))}
+function rating(){return 800+Math.floor(S.ses.reduce(function(a,x){return a+pts(x)},0)/60)}
+function rank(v){var k=RANKS[0];RANKS.forEach(function(z){if(v>=z[0])k=z});return k}
+function dayPts(){var o={};S.ses.forEach(function(x){o[x.d]=(o[x.d]||0)+pts(x)});return o}
+function minsOn(k){return S.ses.filter(function(x){return x.d===k&&(!HF||x.s===HF)}).reduce(function(a,x){return a+x.m},0)}
+function ago(n){var d=new Date();d.setDate(d.getDate()-n);return d}
+function dleft(d){return Math.round((new Date(d+"T00:00:00")-new Date(ds(new Date())+"T00:00:00"))/864e5)}
+function pace(){var dp=dayPts(),k=Object.keys(dp).sort();if(!k.length)return 0;var sp=Math.min(14,Math.floor((new Date()-new Date(k[0]+"T00:00:00"))/864e5)+1),s=0;for(var i=0;i<sp;i++){s+=dp[ds(ago(i))]||0}return s/sp}
+function exs(x){var a=x.ids.map(chById).filter(Boolean);return{a:a,t:a.length,c:a.filter(function(q){return q.c||q.m}).length,m:a.filter(function(q){return q.m}).length}}
+function pct(a,b){return b?Math.round(a/b*100):0}
+function when(n){return n<0?Math.abs(n)+" day"+(n===-1?"":"s")+" ago":n===0?"today":"in "+n+" day"+(n===1?"":"s")}
+
+function rHome(){
+ var v=rating(),k=rank(v),today=new Date(),t=ds(today),dp=dayPts(),pc=pace();
+ $("rt").textContent=v;$("rk").textContent=k[2];$("rn").textContent=k[1];
+ var nxt=null;RANKS.forEach(function(z){if(!nxt&&z[0]>v)nxt=z});
+ $("rb").style.width=(nxt?pct(v-k[0],nxt[0]-k[0]):100)+"%";
+ $("nx").textContent=nxt?(nxt[0]-v)+" rating to "+nxt[1]+" "+nxt[2]:"Top rank reached";
+ var ne=S.ex.map(function(x){return{x:x,n:dleft(x.d)}}).filter(function(o){return o.n>=0}).sort(function(a,b){return a.n-b.n})[0];
+ if(ne){var e=exs(ne.x);$("ne").innerHTML="<b>"+esc(ne.x.n)+"</b> · "+when(ne.n)+'<div class="mut">'+e.m+" of "+e.t+" chapters mastered</div>"}else $("ne").innerHTML='<div class="mut">No upcoming exam. Add one in Tests.</div>';
+ var tm=minsOn(t);$("td").textContent=tm+" of "+GOAL+" min today";$("gb").style.width=Math.min(100,pct(tm,GOAL))+"%";
+ var sk=streak();
+ 
+ $("st").textContent="Streak: "+sk+" day"+(sk===1?"":"s")+" · 🎟️ "+S.tk+"/2";
+ var left=Math.max(1,Math.ceil((new Date(2027,11,31)-today)/864e5));
+ if(!pc)$("pj").innerHTML='<div class="mut">Log a few days of study and the projection appears here.</div>';
+ else{var pr=v+Math.floor(pc*left/60),pk=rank(pr),h="At your recent pace ("+Math.round(pc)+" pts/day) you reach <b>"+pr+" "+pk[2]+" "+pk[1]+"</b> by 31 Dec 2027.";
+  if(nxt)h+='<div class="mut" style="margin-top:6px">To make '+nxt[1]+" by then: about "+Math.ceil((nxt[0]-v)*60/left/1.5)+" min a day at focus 4.</div>";
+  $("pj").innerHTML=h}
+ $("sl").innerHTML=S.ses.map(function(x,i){return{x:x,i:i}}).filter(function(o){return o.x.d===t}).map(function(o){return'<div class="li"><span>'+esc(o.x.s||"Study")+" · "+o.x.m+" min · F"+o.x.f+'</span><span>+'+pts(o.x)+' <button class="x" data-i="'+o.i+'">✕</button></span></div>'}).join("");
+}
+function rSyl(){
+ $("sp").innerHTML=SUB.map(function(s){var a=S.ch.filter(function(c){return gsub(c.g)===s}),m=a.filter(function(c){return c.m}).length,d=a.filter(function(c){return c.c||c.m}).length;
+  return'<div class="li" style="border:0;padding:0"><span>'+s+'</span><span class="mut">'+d+"/"+a.length+" done · "+m+' mastered</span></div><div class="bar"><i style="width:'+pct(m,a.length)+'%"></i></div>'}).join("");
+ var g=+$("gs").value;
+ $("cl").innerHTML=S.ch.filter(function(c){return c.g===g}).map(function(c){return'<div class="li"><span>'+esc(c.n)+'</span><span><label class="ck"><input type="checkbox" data-c="'+c.id+'"'+(c.c||c.m?" checked":"")+'> Done</label> <label class="ck"><input type="checkbox" data-m="'+c.id+'"'+(c.m?" checked":"")+'> Mastered</label> <button class="x" data-x="'+c.id+'">✕</button></span></div>'}).join("")||'<div class="mut">No chapters here yet. Add some below.</div>';
+}
+function rTst(){
+ $("xl").innerHTML=S.ex.map(function(x,i){return{x:x,i:i,n:dleft(x.d)}}).sort(function(a,b){return a.n-b.n}).map(function(o){var e=exs(o.x);
+  return'<div style="border-top:1px solid var(--line);padding:8px 0"><div class="li" style="border:0;padding:0"><span><b>'+esc(o.x.n)+"</b> · "+o.x.d+" · "+when(o.n)+'</span><button class="x" data-xd="'+o.i+'">✕</button></div><div class="mut">'+e.c+"/"+e.t+" done · "+e.m+' mastered</div><div class="bar"><i style="width:'+pct(e.m,e.t)+'%"></i></div><details><summary>Chapters</summary>'+e.a.map(function(c){return'<div class="mut">'+(c.m?"✔ ":c.c?"◐ ":"○ ")+esc(clab(c))+"</div>"}).join("")+"</details></div>"}).join("")||'<div class="mut">No exams yet.</div>';
+ $("xp").innerHTML=GR.map(function(g,i){var a=S.ch.filter(function(c){return c.g===i});return a.length?"<details><summary>"+g+" ("+a.length+')</summary><button class="g" data-sa="1" style="padding:4px 10px;margin:4px 0">Select all</button>'+a.map(function(c){return'<label class="ck" style="display:block"><input type="checkbox" data-p="'+c.id+'"> '+esc(c.n)+"</label>"}).join("")+"</details>":""}).join("")||'<div class="mut">Add chapters in the Syllabus tab first.</div>';
+ var tl=[];
+ for(var i=S.tests.length-1;i>=0&&tl.length<8;i--){var x=S.tests[i],pv=null;for(var j=i-1;j>=0;j--){if((S.tests[j].s||"All")===(x.s||"All")){pv=S.tests[j];break}}tl.push({x:x,dl:pv?x.p-pv.p:null})}
+ $("tl").innerHTML=tl.map(function(o){var d=o.dl;return'<div class="li"><span>'+esc(o.x.n||"Test")+' <span class="mut">'+(o.x.s||"All")+"</span></span><span>"+o.x.p+"%"+(d===null?"":' <span class="'+(d>=0?"up":"dn")+'">'+(d>=0?"▲":"▼")+Math.abs(Math.round(d*10)/10)+"</span>")+"</span></div>"}).join("")||'<div class="mut" style="margin-top:6px">No tests yet.</div>';
+ var names=[];S.tests.forEach(function(x){if(x.n&&names.indexOf(x.n)<0)names.push(x.n)});
+ $("mc").innerHTML='<option value="">No chapter</option>'+S.ch.slice().sort(function(a,b){return a.g-b.g}).map(function(c){return'<option value="'+c.id+'">'+esc(clab(c))+"</option>"}).join("");
+ $("mt").innerHTML=MT.map(function(m){return"<option>"+m+"</option>"}).join("");
+ $("mk").innerHTML='<option value="">No test</option>'+names.slice(-10).map(function(n){return"<option>"+esc(n)+"</option>"}).join("");
+ var op=S.mk.filter(function(m){return!m.f}),cn={},tc={};
+ op.forEach(function(m){if(m.ch)cn[m.ch]=(cn[m.ch]||0)+1;tc[m.t]=(tc[m.t]||0)+1});
+ var wk=Object.keys(cn).filter(function(k){return chById(k)}).sort(function(a,b){return cn[b]-cn[a]}).slice(0,3),tt=Object.keys(tc).sort(function(a,b){return tc[b]-tc[a]})[0];
+ $("ms").innerHTML=op.length+" open · "+(S.mk.length-op.length)+" fixed"+(tt?"<br>Most common: <b>"+tt+"</b> ("+tc[tt]+")":"")+(wk.length?"<br>Weakest: "+wk.map(function(k){return esc(clab(chById(k)))+" ("+cn[k]+")"}).join(", "):"");
+ var ml="";
+ for(var i=S.mk.length-1,n=0;i>=0&&n<12;i--,n++){var m=S.mk[i],c=chById(m.ch);ml+='<div class="li"><span><label class="ck"><input type="checkbox" data-f="'+i+'"'+(m.f?" checked":"")+'> <b>'+m.t+"</b> · "+(c?esc(clab(c)):"General")+'</label><div class="mut">'+esc(m.n||"")+(m.k?" · "+esc(m.k):"")+'</div></span><button class="x" data-md="'+i+'">✕</button></div>'}
+ $("ml").innerHTML=ml;
+}
+function rHist0(){
+ var mx=GOAL,ch="",w1=0,w0=0,best=0,dl="";
+ for(var i=6;i>=0;i--)mx=Math.max(mx,minsOn(ds(ago(i))));
+ for(var i=6;i>=0;i--){var d=ago(i),m=minsOn(ds(d));w1+=m;best=Math.max(best,m);
+  ch+='<div class="col'+(i===0?" t":"")+'"><b>'+(m||"")+'</b><div class="bw"><div class="bv" style="height:'+pct(m,mx)+'%"></div></div><span>'+DN[d.getDay()][0]+"</span></div>"}
+ for(var i=7;i<14;i++)w0+=minsOn(ds(ago(i)));
+ $("ch").innerHTML=ch;var df=w1-w0;
+ $("hs").innerHTML="Week total <b>"+w1+" min</b> · best day <b>"+best+" min</b><br>vs previous week: "+(w0?'<span class="'+(df>=0?"up":"dn")+'">'+(df>=0?"▲ ":"▼ ")+Math.abs(df)+" min</span>":"no data yet");
+ for(var i=0;i<7;i++){var d2=ago(i),k2=ds(d2),ss=S.ses.filter(function(x){return x.d===k2&&(!HF||x.s===HF)}),pp=ss.reduce(function(a,x){return a+pts(x)},0);
+  dl+="<details><summary><span>"+DN[d2.getDay()]+" "+d2.getDate()+" "+MN[d2.getMonth()]+"</span><span>"+minsOn(k2)+" min · +"+pp+"</span></summary>"+(ss.length?ss.map(function(x){return'<div class="mut">'+esc(x.s||"Study")+" · "+x.m+" min · F"+x.f+"</div>"}).join(""):'<div class="mut">Rest day</div>')+"</details>"}
+ $("dl").innerHTML=dl;
+}
+function rMore(){
+ var v=rating(),pc=pace(),rv=S.riv.map(function(x,i){return{n:x.n,v:x.v,i:i}});
+ var ab=rv.filter(function(x){return x.v>v}).sort(function(a,b){return a.v-b.v})[0];
+ $("ab").innerHTML=ab?'<div class="big" style="font-size:28px">'+esc(ab.n)+'</div><div class="mut">'+ab.v+" rating · "+(ab.v-v)+" ahead of you</div>"+(pc>0?'<div style="margin-top:6px">At your pace you pass them in about <b>'+Math.ceil((ab.v-v)*60/pc)+" days</b>, if they stay put.</div>":'<div class="mut" style="margin-top:6px">Log study to get a pace estimate.</div>'):(rv.length?"<div>You lead everyone you track 👑</div>":'<div class="mut">Add your first rival below.</div>');
+ $("bd").innerHTML=rv.concat([{n:"You",v:v,me:1}]).sort(function(a,b){return b.v-a.v}).map(function(x,j){return'<div class="li"><span>#'+(j+1)+" "+(x.me?"<b>You</b>":esc(x.n))+"</span><span>"+(x.me?v:'<input type="number" data-r="'+x.i+'" value="'+x.v+'" style="width:84px;flex:none"> <button class="x" data-d="'+x.i+'">✕</button>')+"</span></div>"}).join("");
+ $("mu").textContent=MUTE?"Sound: off":"Sound: on";
+}
+var NEWB=[];
+function longest(){var k=Object.keys(dayPts()).concat(S.used).sort(),b=0,c=0,p=null;k.forEach(function(d){c=p&&Math.round((new Date(d+"T00:00:00")-new Date(p+"T00:00:00"))/864e5)===1?c+1:1;if(c>b)b=c;p=d});return b}
+function badges(){
+ var tm=S.ses.reduce(function(a,x){return a+x.m},0),ls=longest(),mc=S.ch.filter(function(c){return c.m}).length,fx=S.mk.filter(function(m){return m.f}).length,v=rating(),mx=0,dm={};
+ S.ses.forEach(function(x){dm[x.d]=(dm[x.d]||0)+x.m});Object.keys(dm).forEach(function(k){mx=Math.max(mx,dm[k])});
+ var sm=SUB.some(function(s){var a=S.ch.filter(function(c){return gsub(c.g)===s});return a.length>=3&&a.every(function(c){return c.m})});
+ var L=[["s7","🔥","7-day streak",ls>=7],["s30","🔥","30-day streak",ls>=30],["s100","🔥","100-day streak",ls>=100],["h10","⏱️","10 hours studied",tm>=600],["h50","⏱️","50 hours studied",tm>=3000],["h100","⏱️","100 hours studied",tm>=6000],["d5","💪","5 hours in one day",mx>=300],["t90","🎯","A 90% test",S.tests.some(function(x){return x.p>=90})],["m10","✔️","10 chapters mastered",mc>=10],["m25","✔️","25 chapters mastered",mc>=25],["m50","✔️","50 chapters mastered",mc>=50],["f10","🛠️","10 mistakes fixed",fx>=10],["sm","📚","A subject fully mastered",sm],["ex","📅","First exam planned",S.ex.length>0]];
+ RANKS.slice(1).forEach(function(r){L.push(["r"+r[0],r[2],r[1]+" rank",v>=r[0]])});
+ return L}
+function dueOf(c){var d=new Date(c.cd+"T00:00:00");d.setDate(d.getDate()+[3,7,21][c.rv||0]);return ds(d)}
+function calc(x,n,mpd){var e=exs(x),pc=S.cal.pc,pm=S.cal.pm,nd=e.t-e.c,nm=e.t-e.m,need=nd*pc+nm*pm,days=Math.max(1,n),b=mpd*days,k=Math.min(nd,Math.floor(b/pc));b-=k*pc;var km=Math.min(e.c-e.m+k,Math.floor(b/pm));return{t:e.t,c:e.c+k,m:e.m+km,need:need,per:Math.ceil(need/days)}}
+function rRev(){
+ var t=ds(new Date()),ch=false;
+ S.ch.forEach(function(c){if((c.c||c.m)&&!c.cd){c.cd=t;c.rv=0;ch=true}});
+ if(ch)save();
+ var due=S.ch.filter(function(c){return(c.c||c.m)&&(c.rv||0)<3&&dueOf(c)<=t}).sort(function(a,b){return dueOf(a)<dueOf(b)?-1:1});
+ $("dv").innerHTML=due.slice(0,6).map(function(c){var n=dleft(dueOf(c));return'<div class="li"><span>'+esc(clab(c))+'<div class="mut">Revision '+((c.rv||0)+1)+" of 3 · "+(n<0?Math.abs(n)+" day"+(n===-1?"":"s")+" late":"due today")+'</div></span><button data-rv="'+c.id+'" style="padding:6px 12px">Revised</button></div>'}).join("")+(due.length>6?'<div class="mut">+'+(due.length-6)+" more due</div>":"")||'<div class="mut">Nothing due. Finished chapters come back 3, 7 and 21 days after you finish them.</div>';
+}
+function rFocus(){
+ var ex=S.ex.map(function(x){return{x:x,n:dleft(x.d)}}).filter(function(o){return o.n>=0}),sc={},why={};
+ S.ch.forEach(function(c){if(c.m)return;var s=0,w=[];
+  ex.forEach(function(o){if(o.x.ids.indexOf(c.id)>=0){s+=30/Math.max(1,o.n);w.push(esc(o.x.n)+" "+when(o.n))}});
+  var om=S.mk.filter(function(m){return!m.f&&m.ch===c.id}).length;if(om){s+=om*4;w.push(om+" open mistake"+(om>1?"s":""))}
+  if(s>0){w.push(c.c?"not mastered":"not completed");if(!c.c)s+=2;sc[c.id]=s;why[c.id]=w.join(" · ")}});
+ $("tf").innerHTML=Object.keys(sc).sort(function(a,b){return sc[b]-sc[a]}).slice(0,3).map(function(id){return'<div class="li" style="display:block"><b>'+esc(clab(chById(id)))+'</b><div class="mut">'+why[id]+"</div></div>"}).join("")||'<div class="mut">Add chapters and an exam, or log mistakes, and your top 3 show here.</div>';
+}
+function rCalc(){
+ var m=+$("cs").value;$("cv").textContent=m;
+ var xs=S.ex.map(function(x){return{x:x,n:dleft(x.d)}}).filter(function(o){return o.n>=0}).sort(function(a,b){return a.n-b.n});
+ $("cr").innerHTML=xs.map(function(o){var r=calc(o.x,o.n,m);return r.t?'<div class="li" style="display:block"><b>'+esc(o.x.n)+"</b> · "+when(o.n)+"<br>At "+m+" min/day: complete <b>"+r.c+"/"+r.t+"</b>, master <b>"+r.m+"/"+r.t+"</b><br>"+(r.need?"To master all: <b>"+r.per+" min/day</b> ":"Everything is mastered 🎉 ")+(r.m>=r.t?'<span class="up">✔ on track</span>':'<span class="dn">short by '+(r.t-r.m)+"</span>")+"</div>":'<div class="li mut">'+esc(o.x.n)+": no chapters picked.</div>"}).join("")||'<div class="mut" style="margin-top:8px">Add an exam with chapters to see the plan.</div>';
+}
+function rBdg(){
+ var L=badges(),t=ds(new Date()),nw=[];
+ L.forEach(function(b){if(b[3]&&!S.bd[b[0]]){S.bd[b[0]]=t;nw.push(b)}});
+ if(nw.length){save();NEWB=nw;snd("mast")}
+ $("nbc").hidden=!NEWB.length;
+ $("nb").innerHTML=NEWB.map(function(b){return"🏅 New badge: <b>"+b[1]+" "+b[2]+"</b>"}).join("<br>");
+ $("bh").textContent="Badges ("+L.filter(function(b){return b[3]}).length+"/"+L.length+")";
+ $("bg").innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">'+L.map(function(b){return'<div style="border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px;opacity:'+(b[3]?1:.4)+'">'+b[1]+" "+b[2]+(b[3]&&S.bd[b[0]]?'<div class="mut">'+S.bd[b[0]]+"</div>":"")+"</div>"}).join("")+"</div>";
+}
+var TKMSG="",HF="",RPM="",THM="auto";
+try{THM=localStorage.getItem("srt")||"auto"}catch(e){}
+function back(d){var dp=dayPts(),n=0,c=new Date(d);while(dp[ds(c)]||S.used.indexOf(ds(c))>=0){n++;c.setDate(c.getDate()-1)}return n}
+function streak(){return back(new Date())||back(ago(1))}
+function rTok(){
+ var t=ds(new Date()),y=ds(ago(1)),dp=dayPts(),f=function(k){return!!dp[k]||S.used.indexOf(k)>=0},m=Math.floor(streak()/7),pend=S.tk>0&&!f(y)&&f(ds(ago(2)))&&S.ig!==t;
+ if(m>S.tm){var g=Math.min(2,S.tk+m-S.tm)-S.tk;S.tm=m;if(g>0){S.tk+=g;TKMSG="🎟️ 7-day streak! You earned a skip token."}save()}else if(m<S.tm&&!pend){S.tm=m;save()}
+ var h="",a=0;
+ if(TKMSG){h+="<div>"+TKMSG+'</div><button data-tk="d" style="margin-top:6px">OK</button>';a=1}
+ if(pend){h+='<div style="margin-top:8px">You missed yesterday. Use a token to save your '+back(ago(2))+'-day streak?</div><div class="row" style="margin-top:6px"><button data-tk="y">Use token</button><button class="g" data-tk="n">Let it go</button></div>';a=1}
+ else if(S.tk>0&&!f(t)){h+='<div class="mut" style="margin-top:6px">Need a rest day?</div><button class="g" data-tk="s" style="margin-top:6px">Use a token to skip today</button>';a=1}
+ $("tkc").hidden=!a;$("tk").innerHTML=h;
+}
+function rBk(){$("bkc").hidden=!(S.ses.length>=3&&(!S.lb||dleft(S.lb)<=-7))}
+function pmk(){var d=new Date();return ds(new Date(d.getFullYear(),d.getMonth()-1,1)).slice(0,7)}
+function showRep(ym,mark){
+ var ss=S.ses.filter(function(x){return x.d.slice(0,7)===ym}),mins=ss.reduce(function(a,x){return a+x.m},0),pm=ss.reduce(function(a,x){return a+pts(x)},0),pre=S.ses.filter(function(x){return x.d.slice(0,7)<ym}).reduce(function(a,x){return a+pts(x)},0),dm={};
+ ss.forEach(function(x){dm[x.d]=(dm[x.d]||0)+x.m});
+ var bd=Object.keys(dm).sort(function(a,b){return dm[b]-dm[a]})[0],r0=800+Math.floor(pre/60),r1=800+Math.floor((pre+pm)/60),inM=function(d){return(d||"").slice(0,7)===ym};
+ var cc=S.ch.filter(function(c){return inM(c.cd)}).length,mm=S.ch.filter(function(c){return inM(c.md)}).length,fx=S.mk.filter(function(m){return m.f&&inM(m.fd)}).length,ts=S.tests.filter(function(x){return inM(x.d)}),av=ts.length?Math.round(ts.reduce(function(a,x){return a+x.p},0)/ts.length):0,cn={};
+ S.mk.forEach(function(m){if(!m.f&&m.ch&&chById(m.ch))cn[m.ch]=(cn[m.ch]||0)+1});
+ var wk=Object.keys(cn).sort(function(a,b){return cn[b]-cn[a]})[0],mo=MN[+ym.slice(5)-1];
+ var R=[["Studied",Math.floor(mins/60)+"h "+mins%60+"m on "+Object.keys(dm).length+" days"],["Rating",(r1>=r0?"+":"")+(r1-r0)+" ("+r0+" → "+r1+")"],["Chapters","completed "+cc+" · mastered "+mm],["Mistakes fixed",fx],["Tests",ts.length?ts.length+" · average "+av+"%":"none"],["Best day",bd?bd.slice(8)+" "+mo+" · "+dm[bd]+" min":"none"],["Weakest now",wk?esc(clab(chById(wk)))+" ("+cn[wk]+" open)":"none"]];
+ $("rb2").innerHTML="<h2>Report · "+mo+" "+ym.slice(0,4)+"</h2>"+R.map(function(r){return'<div class="li"><span class="mut">'+r[0]+"</span><span>"+r[1]+"</span></div>"}).join("");
+ RPM=mark?ym:"";$("rpt").hidden=false;
+}
+function rMonth(){var py=pmk();if(!S.rp){S.rp=py;save();return}if(S.rp<py){if(S.ses.some(function(x){return x.d.slice(0,7)===py}))showRep(py,1);else{S.rp=py;save()}}}
+function rHist(){HF=$("hf").value;rHist0();HF=""}
+function applyTh(){if(THM==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",THM);$("th").textContent="Theme: "+THM}
+function render(){GOAL=S.goal||180;rTok();rRev();rHome();rSyl();rTst();rHist();rMore();rFocus();$("cs").value=S.cal.mpd;$("cp").value=S.cal.pc;$("cm").value=S.cal.pm;$("gl").value=GOAL;rCalc();rBdg();rBk();rMonth()}
+$("hf").onchange=render;
+$("tkc").onclick=function(e){var a=e.target.getAttribute("data-tk");if(!a)return;var t=ds(new Date());if(a==="y"||a==="s"){var k=a==="y"?ds(ago(1)):t;if(S.tk>0&&S.used.indexOf(k)<0){S.tk--;S.used.push(k);snd("mast")}}else if(a==="n")S.ig=t;else TKMSG="";save();render()};
+$("bkg").onclick=function(){TB[4].click();window.scrollTo(0,document.body.scrollHeight)};
+$("gl").onchange=function(){S.goal=Math.max(30,Math.min(600,parseInt(this.value,10)||180));save();render()};
+$("th").onclick=function(){THM={auto:"light",light:"dark",dark:"auto"}[THM];try{localStorage.setItem("srt",THM)}catch(e){}applyTh()};
+$("rm0").onclick=function(){showRep(ds(new Date()).slice(0,7),0)};
+$("rm1").onclick=function(){showRep(pmk(),0)};
+$("rx").onclick=function(){if(RPM){S.rp=RPM;save()}RPM="";$("rpt").hidden=true};
+applyTh();
+$("cs").oninput=rCalc;
+$("cs").onchange=function(){S.cal.mpd=+this.value;save()};
+$("cp").onchange=function(){S.cal.pc=Math.max(1,parseInt(this.value,10)||60);save();render()};
+$("cm").onchange=function(){S.cal.pm=Math.max(1,parseInt(this.value,10)||30);save();render()};
+$("dv").onclick=function(e){var id=e.target.getAttribute("data-rv");if(id){var c=chById(id);c.rv=(c.rv||0)+1;snd("tick");save();render()}};
+$("nbc").onclick=function(){NEWB=[];this.hidden=true};
+
+$("gs").innerHTML=GR.map(function(x,i){return'<option value="'+i+'">'+x+"</option>"}).join("");
+$("gs").onchange=render;
+$("add").onclick=function(){var m=parseInt($("min").value,10);if(!m||m<1||m>600)return;S.ses.push({d:ds(new Date()),m:m,f:parseInt($("foc").value,10),s:$("sub").value.trim()});snd("add");save();$("min").value="";render()};
+$("sl").onclick=function(e){var i=e.target.getAttribute("data-i");if(i!==null){S.ses.splice(+i,1);snd("del");save();render()}};
+$("cl").onchange=function(e){var t=e.target,c,a;if(a=t.getAttribute("data-c")){c=chById(a);c.c=t.checked?1:0;if(c.c){c.cd=c.cd||ds(new Date());c.rv=c.rv||0}else{c.m=0;delete c.cd;delete c.rv;delete c.md}snd("tick")}else if(a=t.getAttribute("data-m")){c=chById(a);c.m=t.checked?1:0;if(c.m){c.c=1;c.cd=c.cd||ds(new Date());c.rv=c.rv||0;c.md=c.md||ds(new Date())}else delete c.md;snd(c.m?"mast":"tick")}else return;save();render()};
+$("cl").onclick=function(e){var id=e.target.getAttribute("data-x");if(id){S.ch=S.ch.filter(function(c){return c.id!==id});snd("del");save();render()}};
+$("cadd").onclick=function(){var g=+$("gs").value;$("cb").value.split("\n").forEach(function(l){l=l.trim();if(l)S.ch.push({id:uid(),g:g,n:l,c:0,m:0})});$("cb").value="";snd("add");save();render()};
+$("xp").onclick=function(e){if(e.target.getAttribute("data-sa")){var bs=e.target.parentNode.querySelectorAll("input"),on=!bs[0].checked;bs.forEach(function(b){b.checked=on})}};
+$("xs").onclick=function(){var n=$("xn").value.trim(),d=$("xd").value,ids=[];if(!n||!d)return;$("xp").querySelectorAll("input:checked").forEach(function(b){ids.push(b.getAttribute("data-p"))});S.ex.push({n:n,d:d,ids:ids});$("xn").value="";snd("add");save();render()};
+$("xl").onclick=function(e){var i=e.target.getAttribute("data-xd");if(i!==null){S.ex.splice(+i,1);snd("del");save();render()}};
+$("ta").onclick=function(){var p=parseFloat($("tp").value);if(isNaN(p)||p<0||p>100)return;S.tests.push({n:$("tn").value.trim(),s:$("ts").value,p:p,d:ds(new Date())});$("tn").value="";$("tp").value="";snd("add");save();render()};
+$("ma").onclick=function(){var c=$("mc").value,n=$("mn").value.trim();if(!c&&!n)return;S.mk.push({ch:c,t:$("mt").value,k:$("mk").value,n:n,f:0,d:ds(new Date())});$("mn").value="";snd("add");save();render()};
+$("ml").onchange=function(e){var i=e.target.getAttribute("data-f");if(i!==null){S.mk[+i].f=e.target.checked?1:0;if(e.target.checked)S.mk[+i].fd=ds(new Date());snd(e.target.checked?"mast":"tick");save();render()}};
+$("ml").onclick=function(e){var i=e.target.getAttribute("data-md");if(i!==null){S.mk.splice(+i,1);snd("del");save();render()}};
+$("ra").onclick=function(){var n=$("rnm").value.trim(),v=parseFloat($("rvl").value);if(!n||isNaN(v))return;S.riv.push({n:n,v:v});snd("add");save();$("rnm").value="";$("rvl").value="";render()};
+$("bd").onchange=function(e){var i=e.target.getAttribute("data-r");if(i===null)return;var n=parseFloat(e.target.value);if(!isNaN(n)){S.riv[+i].v=n;save();render()}};
+$("bd").onclick=function(e){var i=e.target.getAttribute("data-d");if(i!==null){S.riv.splice(+i,1);save();render()}};
+$("be").onclick=function(){S.lb=ds(new Date());save();var t=JSON.stringify(S);$("bk").value=t;try{navigator.clipboard.writeText(t).catch(function(){})}catch(e){}$("bs").textContent="Backup text is in the box. Copy it and keep it somewhere safe, like a saved WhatsApp chat with yourself."};
+$("bi").onclick=function(){try{var o=JSON.parse($("bk").value);if(!Array.isArray(o.ses))throw 1;fix(o);save();render();$("bs").textContent="Restored."}catch(e){$("bs").textContent="That text is not a valid backup."}};
+$("mu").onclick=function(){MUTE=!MUTE;try{localStorage.setItem("srm",MUTE?"1":"0")}catch(e){}snd("tick");render()};
+$("rs").onclick=function(){if(!armed){armed=true;this.textContent="Tap again to erase everything";return}fix({});save();armed=false;this.textContent="Reset all data";render()};
+var TB=document.querySelectorAll("nav button"),TS=["home","syl","tst","hist","more"];
+TB.forEach(function(b){b.onclick=function(){TB.forEach(function(x){x.className=x===b?"on":""});TS.forEach(function(id){$(id).hidden=id!==b.getAttribute("data-t")})}});
+render();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+</script>
+</body>
+</html>
